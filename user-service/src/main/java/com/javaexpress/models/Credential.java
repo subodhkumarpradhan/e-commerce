@@ -16,7 +16,7 @@ public class Credential {
     private Integer credentialId;
 
     @Column(unique = true)
-    private String userName;
+    private String username;
     private String password;
 
     @Enumerated(EnumType.STRING)

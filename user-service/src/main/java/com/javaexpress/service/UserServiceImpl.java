@@ -8,10 +8,8 @@ import com.javaexpress.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 @Service
-public class UserServiceImpl implements UserService{
+public class UserServiceImpl implements UserService {
 
     @Autowired
     private UserRepository userRepository;
@@ -30,20 +28,25 @@ public class UserServiceImpl implements UserService{
 
     @Override
     public UserDto findById(Integer userId) {
-        Optional<User> userOptional = userRepository.findById(userId);
-        return userOptional.map(user -> userMapper.toDto(user)).orElse(null);
+        return userRepository.findById(userId).map(userMapper::toDto)
+                .orElseThrow(() -> new RuntimeException("User not found in DB"));
     }
 
     @Override
     public UserDto update(Integer userId, UserDto userDto) {
-        Optional<User> userOptional = userRepository.findById(userId);
-        if (userOptional.isPresent()){
-            User user = userOptional.get();
-            user.setEmail(userDto.getEmailAddress());
-            user.setPhone(userDto.getContact());
-            User dbUser = userRepository.save(user);
-            return userMapper.toDto(dbUser);
-        }
-        return null;
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found in DB"));
+        user.setEmail(userDto.getEmailAddress());
+        user.setPhone(userDto.getContact());
+        return userMapper.toDto(userRepository.save(user));
+    }
+
+    @Override
+    public String delete(Integer userId) {
+        return userRepository.findById(userId)
+                .map(user -> {
+                    userRepository.delete(user);
+                    return "User deleted";
+                }).orElse("User not found on DB");
     }
 }

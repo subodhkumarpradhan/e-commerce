@@ -1,0 +1,25 @@
+package com.javaexpress.controller;
+
+import com.javaexpress.dto.CredentialDto;
+import com.javaexpress.service.CredentialService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@Slf4j
+@RestController
+@RequestMapping("/api/credentials")
+public class CredentialController {
+
+    @Autowired
+    private CredentialService credentialService;
+
+    @GetMapping("/username/{uname}")
+    public CredentialDto findByUsername(@PathVariable("uname") String username){
+        log.info("CredentialController:: findByUsername {}", username);
+        return credentialService.findByUsername(username);
+    }
+}

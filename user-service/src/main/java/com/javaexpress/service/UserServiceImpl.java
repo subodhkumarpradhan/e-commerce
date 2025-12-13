@@ -1,6 +1,7 @@
 package com.javaexpress.service;
 
 import com.javaexpress.dto.UserDto;
+import com.javaexpress.exception.ResourceFoundException;
 import com.javaexpress.mapper.UserMapper;
 import com.javaexpress.models.Credential;
 import com.javaexpress.models.User;
@@ -29,13 +30,13 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDto findById(Integer userId) {
         return userRepository.findById(userId).map(userMapper::toDto)
-                .orElseThrow(() -> new RuntimeException("User not found in DB"));
+                .orElseThrow(() -> new ResourceFoundException("User not found in DB"));
     }
 
     @Override
     public UserDto update(Integer userId, UserDto userDto) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found in DB"));
+                .orElseThrow(() -> new ResourceFoundException("User not found in DB"));
         user.setEmail(userDto.getEmailAddress());
         user.setPhone(userDto.getContact());
         return userMapper.toDto(userRepository.save(user));

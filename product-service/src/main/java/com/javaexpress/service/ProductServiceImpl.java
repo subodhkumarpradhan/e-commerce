@@ -2,6 +2,7 @@ package com.javaexpress.service;
 
 import com.javaexpress.dto.ProductRequestDto;
 import com.javaexpress.dto.ProductResponseDto;
+import com.javaexpress.exception.ResourceFoundException;
 import com.javaexpress.models.Product;
 import com.javaexpress.repository.ProductRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -11,7 +12,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @Slf4j
-public class ProductServiceImpl implements ProductService{
+public class ProductServiceImpl implements ProductService {
 
     @Autowired
     private ProductRepository productRepository;
@@ -31,11 +32,11 @@ public class ProductServiceImpl implements ProductService{
 
     @Override
     public ProductResponseDto getProductById(Long productId) {
-        return productRepository.findById(productId).map(p->mapToDto(p))
-                .orElseThrow(()->new RuntimeException("Product not found in DB"));
+        return productRepository.findById(productId).map(p -> mapToDto(p))
+                .orElseThrow(() -> new ResourceFoundException("Product not found in DB"));
     }
 
-    public ProductResponseDto mapToDto(Product product){
+    public ProductResponseDto mapToDto(Product product) {
         ProductResponseDto response = new ProductResponseDto();
         BeanUtils.copyProperties(product, response);
         return response;

@@ -20,7 +20,7 @@
         <outputRelativeToContentRoot value="true" />
         <module name="eureka-server" />
       </profile>
-      <profile name="Annotation profile for cart-service" enabled="true">
+      <profile name="Annotation profile for favourite-service" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -28,7 +28,11 @@
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar" />
         </processorPath>
         <module name="product-service" />
+        <module name="favourite-service" />
         <module name="cart-service" />
+        <module name="payment-service" />
+        <module name="order-service" />
+        <module name="shipping-service" />
       </profile>
     </annotationProcessing>
   </component>
@@ -36,7 +40,11 @@
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="cart-service" options="-parameters" />
       <module name="eureka-server" options="-parameters" />
+      <module name="favourite-service" options="-parameters" />
+      <module name="order-service" options="-parameters" />
+      <module name="payment-service" options="-parameters" />
       <module name="product-service" options="-parameters" />
+      <module name="shipping-service" options="-parameters" />
       <module name="user-service" options="-parameters" />
     </option>
   </component>

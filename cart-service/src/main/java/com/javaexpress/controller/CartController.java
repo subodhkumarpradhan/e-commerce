@@ -20,11 +20,13 @@ public class CartController {
 
     @PostMapping
     public CartItemResponseDto addItemToCart(@RequestBody CartItemRequestDto request){
+        log.info("CartController:: create Cart {} ", request);
         return cartService.addToCart(request);
     }
 
     @PutMapping
     public CartItemResponseDto updateQuantity(@RequestBody CartItemRequestDto request){
+        log.info("CartController:: update Cart {} ", request);
         return cartService.updateQuantity(request);
     }
 

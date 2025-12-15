@@ -37,12 +37,13 @@ public class PaymentServiceImpl implements PaymentService{
         BeanUtils.copyProperties(request, payment);
         payment.setStatus("COMPLETED");
         Payment dbPayment = paymentRepository.save(payment);
-        return mapToPaymentResponse(dbPayment);
+        return mapToPaymentResponse(dbPayment, userDto);
     }
 
-    private PaymentResponseDto mapToPaymentResponse(Payment dbPayment) {
+    private PaymentResponseDto mapToPaymentResponse(Payment dbPayment, UserDto userDto) {
         PaymentResponseDto response = new PaymentResponseDto();
         BeanUtils.copyProperties(dbPayment, response);
+        response.setUserDto(userDto);
         return response;
     }
 

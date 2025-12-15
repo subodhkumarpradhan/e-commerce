@@ -12,8 +12,8 @@ public class PaymentResponseDto {
 
     private Long id;
     private Long orderId;
-    private Long userId;
     private BigDecimal amount;
     private String status; // SUCCESS, FAILED, PENDING
     private LocalDateTime paymentTime;
+    private UserDto userDto;
 }

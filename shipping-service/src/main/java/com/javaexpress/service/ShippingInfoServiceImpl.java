@@ -11,6 +11,8 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 @Service
 public class ShippingInfoServiceImpl implements ShippingInfoService {
 
@@ -20,20 +22,27 @@ public class ShippingInfoServiceImpl implements ShippingInfoService {
     private OrderFeignClient orderFeignClient;
 
     @Override
-    public ShippingResponseDto addShipping(ShippingRequestDto request) {
+    public ShippingResponseDto shipOrder(ShippingRequestDto request) {
         OrderResponseDto orderResponseDto = validateOrder(request.getOrderId());
         if (orderResponseDto == null) {
             throw new ResourceNotFoundException("Order not found");
         }
         ShippingInfo shippingInfo = new ShippingInfo();
         BeanUtils.copyProperties(request, shippingInfo);
+        shippingInfo.setStatus("SHIPPED");
+        shippingInfo.setShippedAt(LocalDateTime.now());
         ShippingInfo dbShippingInfo = shippingInfoRepository.save(shippingInfo);
+
+        //TODO: update the order status SHIPPED
+        orderFeignClient.updateOrderStatus(request.getOrderId(), shippingInfo.getStatus());
+
         return mapToShippingInfoResponse(dbShippingInfo);
     }
 
     private ShippingResponseDto mapToShippingInfoResponse(ShippingInfo dbShippingInfo) {
         ShippingResponseDto response = new ShippingResponseDto();
         BeanUtils.copyProperties(dbShippingInfo, response);
+        response.setShippedAt(dbShippingInfo.getShippedAt());
         return response;
     }
 
@@ -42,23 +51,25 @@ public class ShippingInfoServiceImpl implements ShippingInfoService {
     }
 
     @Override
-    public ShippingResponseDto updateShippingStatus(ShippingRequestDto request, Long shippingId) {
-        OrderResponseDto orderResponseDto = validateOrder(request.getOrderId());
-        if (orderResponseDto == null) {
+    public void updateShippingStatus(Long orderId, String status) {
+        ShippingInfo shippingInfo = shippingInfoRepository.findByOrderId(orderId);
+        if (shippingInfo == null) {
             throw new ResourceNotFoundException("Order not found");
         }
-        ShippingInfo shippingInfo = shippingInfoRepository.findById(shippingId).orElseThrow(
-                ()->new ResourceNotFoundException("Shipping Info not found in DB"));
-        shippingInfo.setStatus(request.getStatus());
-        shippingInfo.setDeliveryDate(request.getDeliveryDate());
-        ShippingInfo dbShippingInfo = shippingInfoRepository.save(shippingInfo);
-        return mapToShippingInfoResponse(dbShippingInfo);
+        shippingInfo.setStatus(status);
+        shippingInfo.setDeliveryDate("DELIVERED".equalsIgnoreCase(status) ? LocalDateTime.now() : null);
+        shippingInfoRepository.save(shippingInfo);
+
+        if ("DELIVERED".equalsIgnoreCase(status)){
+            // update the order status SHIPPED to DELIVERED
+            orderFeignClient.updateOrderStatus(orderId, status);
+        }
     }
 
     @Override
     public ShippingResponseDto getShipping(Long shippingId) {
         ShippingInfo shippingInfo = shippingInfoRepository.findById(shippingId).orElseThrow(
-                ()->new ResourceNotFoundException("Shipping Info not found in DB"));
+                () -> new ResourceNotFoundException("Shipping Info not found in DB"));
         return mapToShippingInfoResponse(shippingInfo);
     }
 }

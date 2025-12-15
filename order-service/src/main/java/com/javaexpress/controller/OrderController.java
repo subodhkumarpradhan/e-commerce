@@ -29,9 +29,9 @@ public class OrderController {
     }
 
     @PutMapping("/{orderId}/{status}")
-    public OrderResponseDto updateOrderStatus(@PathVariable Long orderId, @PathVariable String status){
+    public void updateOrderStatus(@PathVariable Long orderId, @PathVariable String status){
         log.info("OrderController:: change the order status as {} by Order Id {} ", status, orderId);
-        return orderService.updateOrderStatus(orderId, status);
+        orderService.updateOrderStatus(orderId, status);
     }
 
     @GetMapping("/order/{orderId}")

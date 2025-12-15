@@ -64,13 +64,12 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public OrderResponseDto updateOrderStatus(Long orderId, String status) {
+    public void updateOrderStatus(Long orderId, String status) {
         Order order = orderRepository.findById(orderId).orElseThrow(
                 ()->new ResourceNotFoundException("Order now found by ID: " + orderId));
         order.setStatus(status);
         Order dbOrder = orderRepository.save(order);
         UserDto userDto = validateUser(dbOrder.getUserId());
-        return mapToOrderResponse(dbOrder, userDto);
     }
 
     @Override

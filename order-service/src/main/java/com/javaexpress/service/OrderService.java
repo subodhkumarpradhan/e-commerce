@@ -8,6 +8,6 @@ import java.util.List;
 public interface OrderService {
     OrderResponseDto placeOrder(PlacedOrderRequestDto request);
     List<OrderResponseDto> getOrderByUser(Long userId);
-    OrderResponseDto updateOrderStatus(Long orderId, String status);
+    void updateOrderStatus(Long orderId, String status);
     OrderResponseDto findById(Long orderId);
 }

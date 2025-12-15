@@ -17,16 +17,15 @@ public class ShippingInfoController {
     private ShippingInfoService shippingInfoService;
 
     @PostMapping
-    public ShippingResponseDto addShippingInfo(@RequestBody ShippingRequestDto request){
+    public ShippingResponseDto shipOrder(@RequestBody ShippingRequestDto request){
         log.info("ShippingInfoController: addShippingInfo {} ", request);
-        return shippingInfoService.addShipping(request);
+        return shippingInfoService.shipOrder(request);
     }
 
-    @PutMapping("/update/{shippingId}")
-    public ShippingResponseDto updateShippingStatus(@RequestBody ShippingRequestDto request, @PathVariable Long shippingId){
-        log.info("ShippingInfoController: Update shipping status {} and delivery Date {} by ShippingId {} ",
-                request.getStatus(), request.getDeliveryDate(), shippingId);
-        return shippingInfoService.updateShippingStatus(request, shippingId);
+    @PutMapping("/update/{orderId}/{status}")
+    public void updateShippingStatus(@RequestBody Long orderId , @PathVariable String status){
+        log.info("ShippingInfoController: Update shipping status");
+        shippingInfoService.updateShippingStatus(orderId, status);
     }
 
     @GetMapping("/{shippingId}")
